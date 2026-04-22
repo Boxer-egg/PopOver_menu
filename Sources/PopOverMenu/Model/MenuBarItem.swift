@@ -1,19 +1,25 @@
 import AppKit
 
 struct MenuBarItem: Identifiable, @unchecked Sendable, Equatable {
-    let id: UUID = UUID()
+    let id: String
     let appName: String
-    let axElement: AXUIElement
+    let frame: CGRect
+    let windowID: CGWindowID?
+    let axElement: AXUIElement?
     let bundleIdentifier: String?
     let icon: NSImage?
 
     static func == (lhs: MenuBarItem, rhs: MenuBarItem) -> Bool {
-        // 如果 PID 和 元素相同，则是同一个
-        return lhs.axElement == rhs.axElement
+        lhs.id == rhs.id
     }
 }
 
-// 辅助扩展，用于更方便地读取 AXUIElement 属性
+extension MenuBarItem {
+    static func generateID(pid: pid_t, windowID: CGWindowID) -> String {
+        "\(pid)_\(windowID)"
+    }
+}
+
 extension AXUIElement {
     func getAttribute<T>(_ attribute: String) -> T? {
         var value: AnyObject?

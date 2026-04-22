@@ -6,7 +6,7 @@ CONTENTS_DIR = $(APP_BUNDLE)/Contents
 MACOS_DIR = $(CONTENTS_DIR)/MacOS
 RESOURCES_DIR = $(CONTENTS_DIR)/Resources
 
-.PHONY: all build app sign clean run
+.PHONY: all build app sign clean run run-cli
 
 all: app sign
 
@@ -27,6 +27,9 @@ sign:
 
 run: all
 	open $(APP_BUNDLE)
+
+run-cli: build
+	$(RELEASE_BIN)
 
 clean:
 	rm -rf $(BUILD_DIR) $(APP_BUNDLE)
