@@ -1,170 +1,122 @@
 import AppKit
+import CoreGraphics
+
+struct WindowScanInfo {
+    let windowID: CGWindowID
+    let frame: CGRect
+    let ownerPID: pid_t
+    let ownerName: String?
+    let title: String?
+}
 
 @MainActor
 class MenuBarManager {
     static let shared = MenuBarManager()
 
-    // 缓存列表，确保 Popover 能够立即弹出
     private(set) var cachedItems: [MenuBarItem] = []
     private var isScanning = false
 
     private init() {
-        // 启动时开启周期性扫描
-        Timer.scheduledTimer(withTimeInterval: 5.0, repeats: true) { _ in
+        Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { _ in
             Task {
                 await self.refreshCache()
             }
         }
     }
 
-    /// 强制刷新缓存
     func refreshCache() async {
         if isScanning { return }
         isScanning = true
 
-        // 1. 获取当前所有运行的应用 (这是主线程操作)
-        let runningApps = NSWorkspace.shared.runningApplications
-
-        // 2. 在后台执行繁重的扫描任务
-        let newItems = await Task.detached {
-            return self.performFullScan(runningApps: runningApps)
+        let windowInfos = await Task.detached {
+            return self.scanWindowInfos()
         }.value
 
-        self.cachedItems = newItems
-        isScanning = false
-    }
-
-    /// 执行完整的深度扫描
-    nonisolated private func performFullScan(runningApps: [NSRunningApplication]) -> [MenuBarItem] {
         var items: [MenuBarItem] = []
+        for info in windowInfos {
+            let app = NSRunningApplication(processIdentifier: info.ownerPID)
+            let rawAppName = app?.localizedName ?? info.ownerName ?? "未知"
 
-        for app in runningApps {
-            if app.processIdentifier == NSRunningApplication.current.processIdentifier { continue }
-
-            let appElement = AXUIElementCreateApplication(app.processIdentifier)
-
-            // 策略 1: AXExtrasMenuBar
-            var extrasMenuBar: AnyObject?
-            if AXUIElementCopyAttributeValue(
-                appElement, "AXExtrasMenuBar" as CFString, &extrasMenuBar) == .success
-            {
-                if let children = getChildren(of: extrasMenuBar as! AXUIElement) {
-                    for child in children {
-                        if let item = processElement(child, from: app) { items.append(item) }
-                    }
-                }
+            let appName: String
+            if let t = info.title, !t.isEmpty {
+                appName = t
+            } else {
+                appName = rawAppName
             }
 
-            // 策略 2: 顶层子项
-            if let children = getChildren(of: appElement) {
-                for child in children {
-                    let role: String = child.getAttribute(kAXRoleAttribute) ?? ""
-                    if role == "AXMenuBarItem" || role == "AXStatusItem" {
-                        if let item = processElement(child, from: app) { items.append(item) }
-                    }
-                }
-            }
+            let icon = app?.icon
+            let id = MenuBarItem.generateID(pid: info.ownerPID, windowID: info.windowID)
+
+            let item = MenuBarItem(
+                id: id,
+                appName: appName,
+                frame: info.frame,
+                windowID: info.windowID,
+                axElement: nil,
+                bundleIdentifier: app?.bundleIdentifier,
+                icon: icon
+            )
+            items.append(item)
         }
 
-        // 策略 3: 系统进程
-        let systemApps = ["com.apple.systemuiserver", "com.apple.controlcenter"]
-        for bundleId in systemApps {
-            let apps = NSRunningApplication.runningApplications(withBundleIdentifier: bundleId)
-            for app in apps {
-                let appElement = AXUIElementCreateApplication(app.processIdentifier)
-                var menuBar: AnyObject?
-                if AXUIElementCopyAttributeValue(
-                    appElement, kAXMenuBarAttribute as CFString, &menuBar) == .success
-                {
-                    if let children = getChildren(of: menuBar as! AXUIElement) {
-                        for child in children {
-                            if let item = processElement(child, from: app) { items.append(item) }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 去重
+        var seenKeys = Set<String>()
         var uniqueItems: [MenuBarItem] = []
         for item in items {
-            if !uniqueItems.contains(where: { $0.axElement == item.axElement }) {
+            let key = "\(item.appName)_\(item.bundleIdentifier ?? "")"
+            if !seenKeys.contains(key) {
+                seenKeys.insert(key)
                 uniqueItems.append(item)
             }
         }
-        return uniqueItems
+
+        let sortedItems = uniqueItems.sorted { $0.frame.minX < $1.frame.minX }
+        self.cachedItems = sortedItems
+
+        isScanning = false
     }
 
-    nonisolated private func getChildren(of element: AXUIElement) -> [AXUIElement]? {
-        var children: AnyObject?
-        if AXUIElementCopyAttributeValue(element, kAXChildrenAttribute as CFString, &children)
-            == .success
-        {
-            return children as? [AXUIElement]
+    nonisolated private func scanWindowInfos() -> [WindowScanInfo] {
+        guard let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [CFDictionary] else {
+            return []
         }
-        return nil
-    }
 
-    nonisolated private func processElement(_ element: AXUIElement, from app: NSRunningApplication)
-        -> MenuBarItem?
-    {
-        let role: String = element.getAttribute(kAXRoleAttribute) ?? ""
-        guard role == "AXMenuBarItem" || role == "AXStatusItem" else { return nil }
+        var infos: [WindowScanInfo] = []
+        let currentPID = NSRunningApplication.current.processIdentifier
 
-        var iconImage: NSImage?
-        var positionValue: AnyObject?
-        var sizeValue: AnyObject?
+        for windowDict in windowList {
+            guard let info = windowDict as? [CFString: AnyObject] else { continue }
 
-        if AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &positionValue)
-            == .success,
-            AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &sizeValue)
-                == .success
-        {
-
-            var point = CGPoint.zero
-            var size = CGSize.zero
-
-            if AXValueGetValue(positionValue as! AXValue, .cgPoint, &point),
-                AXValueGetValue(sizeValue as! AXValue, .cgSize, &size)
-            {
-                let rect = CGRect(origin: point, size: size)
-                if size.width > 5 && size.width < 100 {
-                    iconImage = captureIcon(at: rect)
-                    return MenuBarItem(
-                        appName: app.localizedName ?? "未知", axElement: element,
-                        bundleIdentifier: app.bundleIdentifier, icon: iconImage)
-                }
+            guard let windowID = info[kCGWindowNumber] as? CGWindowID,
+                  let boundsDict = info[kCGWindowBounds] as? NSDictionary,
+                  let frame = CGRect(dictionaryRepresentation: boundsDict),
+                  let layer = info[kCGWindowLayer] as? Int,
+                  let ownerPID = info[kCGWindowOwnerPID] as? pid_t else {
+                continue
             }
+
+            guard layer == kCGStatusWindowLevel else { continue }
+            if ownerPID == currentPID { continue }
+            guard frame.width > 1 && frame.width < 200,
+                  frame.height > 1 && frame.height < 100 else { continue }
+
+            let title = info[kCGWindowName] as? String
+            let ownerName = info[kCGWindowOwnerName] as? String
+
+            infos.append(WindowScanInfo(
+                windowID: windowID,
+                frame: frame,
+                ownerPID: ownerPID,
+                ownerName: ownerName,
+                title: title
+            ))
         }
-        return nil
+
+        return infos.sorted { $0.frame.minX < $1.frame.minX }
     }
 
     func performClick(on item: MenuBarItem) {
-        print("尝试点击: \(item.appName)")
-        // 1. 尝试辅助功能 Press 动作
-        let result = AXUIElementPerformAction(item.axElement, kAXPressAction as CFString)
-
-        if result != .success {
-            // 2. 备选方案：获取坐标并发送真实点击事件
-            var positionValue: AnyObject?
-            var sizeValue: AnyObject?
-            if AXUIElementCopyAttributeValue(
-                item.axElement, kAXPositionAttribute as CFString, &positionValue) == .success,
-                AXUIElementCopyAttributeValue(
-                    item.axElement, kAXSizeAttribute as CFString, &sizeValue) == .success
-            {
-
-                var point = CGPoint.zero
-                var size = CGSize.zero
-                if AXValueGetValue(positionValue as! AXValue, .cgPoint, &point),
-                    AXValueGetValue(sizeValue as! AXValue, .cgSize, &size)
-                {
-
-                    let center = CGPoint(x: point.x + size.width / 2, y: point.y + size.height / 2)
-                    simulateMouseClick(at: center)
-                }
-            }
-        }
+        let center = CGPoint(x: item.frame.midX, y: item.frame.midY)
+        simulateMouseClick(at: center)
     }
 
     private func simulateMouseClick(at point: CGPoint) {
@@ -175,22 +127,7 @@ class MenuBarManager {
         let clickUp = CGEvent(
             mouseEventSource: source, mouseType: .leftMouseUp, mouseCursorPosition: point,
             mouseButton: .left)
-
         clickDown?.post(tap: .cgSessionEventTap)
         clickUp?.post(tap: .cgSessionEventTap)
     }
-
-    nonisolated private func captureIcon(at rect: CGRect) -> NSImage? {
-        // 使用 bestResolution 配合正确的图像处理，恢复彩色
-        guard
-            let cgImage = CGWindowListCreateImage(
-                rect, .optionOnScreenOnly, kCGNullWindowID, .bestResolution)
-        else {
-            return nil
-        }
-        let image = NSImage(cgImage: cgImage, size: rect.size)
-        image.isTemplate = false
-        return image
-    }
-
 }

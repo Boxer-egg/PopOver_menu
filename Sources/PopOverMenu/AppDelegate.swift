@@ -9,14 +9,67 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = AccessibilityService.shared.checkPermission(prompt: false)
 
+        // 1. 先创建 📦（位置偏右）
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem?.autosaveName = "PopOverMenuMain_v2"
         if let button = statusItem?.button {
             button.title = "📦"
             button.action = #selector(togglePopover(_:))
             button.target = self
         }
+        // 2. 再创建 separator（位置偏左，在 📦 左侧）
+        MenuBarHider.shared.setup()
 
         popover.behavior = .transient
+
+        // 3. 判断是否需要首次配置
+        let hasConfigured = UserDefaults.standard.bool(forKey: "PopOverMenu.hasConfigured")
+        if hasConfigured {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                MenuBarHider.shared.hideItems()
+            }
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                self.showSetupGuide()
+            }
+        }
+
+        // 监听重新配置通知
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleShowSetupGuide),
+            name: NSNotification.Name("ShowSetupGuide"),
+            object: nil
+        )
+    }
+
+    @objc private func handleShowSetupGuide() {
+        MenuBarHider.shared.showItems()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            self.showSetupGuide()
+        }
+    }
+
+    private func showSetupGuide() {
+        guard let button = statusItem?.button else { return }
+        let guideView = SetupGuideView(
+            onComplete: {
+                UserDefaults.standard.set(true, forKey: "PopOverMenu.hasConfigured")
+                self.popover.performClose(nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    MenuBarHider.shared.hideItems()
+                }
+            },
+            onSkip: {
+                UserDefaults.standard.set(true, forKey: "PopOverMenu.hasConfigured")
+                self.popover.performClose(nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    MenuBarHider.shared.hideItems()
+                }
+            }
+        )
+        popover.contentViewController = NSHostingController(rootView: guideView)
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
     }
 
     @objc func togglePopover(_ sender: Any?) {
@@ -40,7 +93,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         }
                         .padding()
                         Divider()
-                        Button("退出", role: .destructive) { NSApplication.shared.terminate(nil) }
+                        Button(action: {
+                            NSApplication.shared.terminate(nil)
+                        }) {
+                            HStack {
+                                Image(systemName: "power")
+                                Text("退出")
+                            }
+                            .foregroundColor(.red)
+                            .padding(.vertical, 8)
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.plain)
+                        .contentShape(Rectangle())
                     }.padding().frame(width: 250, height: 200)
                     popover.contentViewController = NSHostingController(rootView: rootView)
                 } else {

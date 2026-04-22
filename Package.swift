@@ -14,6 +14,7 @@ let package = Package(
             name: "PopOverMenu",
             dependencies: [],
             path: "Sources/PopOverMenu",
+            exclude: ["Resources"],
             swiftSettings: [
                 .enableUpcomingFeature("BareSlashRegexLiterals"),
                 .enableUpcomingFeature("ExistentialAny"),
