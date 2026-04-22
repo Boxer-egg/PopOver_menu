@@ -1,0 +1,348 @@
+{
+  "builtTestProducts" : [
+
+  ],
+  "copyCommands" : {
+
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.PopOverMenu-arm64-apple-macosx15.0-release.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/sources",
+      "importPath" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/AppDelegate.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Model/MenuBarItem.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/AccessibilityService.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/main.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/sources"
+        }
+      ],
+      "isLibrary" : false,
+      "moduleName" : "PopOverMenu",
+      "moduleOutputPath" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/Modules/PopOverMenu.swiftmodule",
+      "objects" : [
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AppDelegate.swift.o",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarItem.swift.o",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AccessibilityService.swift.o",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.swift.o",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView.swift.o",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/main.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx14.0",
+        "-whole-module-optimization",
+        "-num-threads",
+        "10",
+        "-serialize-diagnostics",
+        "-O",
+        "-j10",
+        "-DSWIFT_PACKAGE",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/ModuleCache",
+        "-parseable-output",
+        "-Xfrontend",
+        "-entry-point-function-name",
+        "-Xfrontend",
+        "PopOverMenu_main",
+        "-color-diagnostics",
+        "-swift-version",
+        "6",
+        "-enable-upcoming-feature",
+        "BareSlashRegexLiterals",
+        "-enable-upcoming-feature",
+        "ExistentialAny",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "popover_menu"
+      ],
+      "outputFileMapPath" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AppDelegate.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarItem.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AccessibilityService.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/main.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/Modules/PopOverMenu.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/AppDelegate.swift",
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Model/MenuBarItem.swift",
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/AccessibilityService.swift",
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift",
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift",
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/main.swift"
+      ],
+      "tempsPath" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build",
+      "wholeModuleOptimization" : true
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "PopOverMenu" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "PopOverMenu",
+      "-package-name",
+      "popover_menu",
+      "-c",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/AppDelegate.swift",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Model/MenuBarItem.swift",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/AccessibilityService.swift",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/main.swift",
+      "-I",
+      "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/Modules",
+      "-target",
+      "arm64-apple-macosx14.0",
+      "-whole-module-optimization",
+      "-num-threads",
+      "10",
+      "-serialize-diagnostics",
+      "-O",
+      "-j10",
+      "-DSWIFT_PACKAGE",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/ModuleCache",
+      "-parseable-output",
+      "-Xfrontend",
+      "-entry-point-function-name",
+      "-Xfrontend",
+      "PopOverMenu_main",
+      "-color-diagnostics",
+      "-swift-version",
+      "6",
+      "-enable-upcoming-feature",
+      "BareSlashRegexLiterals",
+      "-enable-upcoming-feature",
+      "ExistentialAny",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "popover_menu",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "PopOverMenu" : [
+
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "traitConfiguration" : {
+    "default" : {
+
+    }
+  },
+  "writeCommands" : {
+    "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/AppDelegate.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Model/MenuBarItem.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/AccessibilityService.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/main.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/sources"
+    },
+    "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.product/Objects.LinkFileList" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<link-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AccessibilityService.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AppDelegate.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarItem.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/main.swift.o"
+        }
+      ],
+      "outputFilePath" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.product/Objects.LinkFileList"
+    },
+    "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt"
+    }
+  }
+}
