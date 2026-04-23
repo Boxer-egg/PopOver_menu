@@ -22,17 +22,35 @@
     "swift-dependencies": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AccessibilityService.swiftdeps",
     "diagnostics": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AccessibilityService.dia"
   },
+  "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarHider.swift": {
+    "object": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarHider.swift.o",
+    "swiftmodule": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarHider~partial.swiftmodule",
+    "swift-dependencies": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarHider.swiftdeps",
+    "diagnostics": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarHider.dia"
+  },
   "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift": {
     "object": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.swift.o",
     "swiftmodule": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager~partial.swiftmodule",
     "swift-dependencies": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.swiftdeps",
     "diagnostics": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.dia"
   },
+  "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/PinStore.swift": {
+    "object": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/PinStore.swift.o",
+    "swiftmodule": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/PinStore~partial.swiftmodule",
+    "swift-dependencies": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/PinStore.swiftdeps",
+    "diagnostics": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/PinStore.dia"
+  },
   "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift": {
     "object": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView.swift.o",
     "swiftmodule": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView~partial.swiftmodule",
     "swift-dependencies": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView.swiftdeps",
     "diagnostics": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView.dia"
+  },
+  "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/SetupGuideView.swift": {
+    "object": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/SetupGuideView.swift.o",
+    "swiftmodule": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/SetupGuideView~partial.swiftmodule",
+    "swift-dependencies": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/SetupGuideView.swiftdeps",
+    "diagnostics": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/SetupGuideView.dia"
   },
   "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/main.swift": {
     "object": "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/main.swift.o",

@@ -36,11 +36,23 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarHider.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift"
         },
         {
           "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/PinStore.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/SetupGuideView.swift"
         },
         {
           "kind" : "file",
@@ -62,8 +74,11 @@
         "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AppDelegate.swift.o",
         "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarItem.swift.o",
         "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/AccessibilityService.swift.o",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarHider.swift.o",
         "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.swift.o",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/PinStore.swift.o",
         "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView.swift.o",
+        "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/SetupGuideView.swift.o",
         "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/main.swift.o"
       ],
       "otherArguments" : [
@@ -139,11 +154,23 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarHider.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.swift.o"
         },
         {
           "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/PinStore.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/IconGridView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/SetupGuideView.swift.o"
         },
         {
           "kind" : "file",
@@ -159,8 +186,11 @@
         "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/AppDelegate.swift",
         "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Model/MenuBarItem.swift",
         "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/AccessibilityService.swift",
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarHider.swift",
         "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift",
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/PinStore.swift",
         "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift",
+        "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/SetupGuideView.swift",
         "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/main.swift"
       ],
       "tempsPath" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build",
@@ -181,8 +211,11 @@
       "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/AppDelegate.swift",
       "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Model/MenuBarItem.swift",
       "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/AccessibilityService.swift",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarHider.swift",
       "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/PinStore.swift",
       "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift",
+      "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/SetupGuideView.swift",
       "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/main.swift",
       "-I",
       "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/Modules",
@@ -283,11 +316,23 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarHider.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift"
         },
         {
           "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/PinStore.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/SetupGuideView.swift"
         },
         {
           "kind" : "file",
@@ -317,11 +362,23 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarHider.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarItem.swift.o"
         },
         {
           "kind" : "file",
           "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/MenuBarManager.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/PinStore.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/box/new/Mac/PopOver_menu/.build/arm64-apple-macosx/release/PopOverMenu.build/SetupGuideView.swift.o"
         },
         {
           "kind" : "file",
