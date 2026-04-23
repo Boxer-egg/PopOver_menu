@@ -11,11 +11,10 @@ struct SetupGuideView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("请按住 ⌘ 键，完成以下两步：")
-                Text("1. 将 📦 拖到所有第三方图标的最右侧（系统图标左侧）")
-                Text("2. 将 | 拖到 📦 的左侧")
+                Text("1. 将 | 拖到你想收纳的图标左侧")
+                Text("2. 📦 会保持在 | 的左侧，始终可见")
                     .foregroundColor(.secondary)
-                Text("3. | 左侧的所有图标都会被收纳进面板")
-                    .font(.caption)
+                Text("3. | 右侧的所有图标都会被收纳进面板")
                     .foregroundColor(.secondary)
             }
             .font(.body)
