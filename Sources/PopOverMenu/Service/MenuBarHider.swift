@@ -6,18 +6,26 @@ class MenuBarHider {
 
     private var separatorItem: NSStatusItem?
     private var collapseLength: CGFloat = 2000
-    private let expandLength: CGFloat = 1
+    private let expandLength: CGFloat = 24
     private var hideTimer: Timer?
 
     private init() {}
 
     func setup() {
         separatorItem = NSStatusBar.system.statusItem(withLength: expandLength)
-        separatorItem?.autosaveName = "PopOverMenuSep_v2"
+        separatorItem?.autosaveName = "PopOverMenuSep_v3"
         separatorItem?.length = expandLength
         if let button = separatorItem?.button {
-            button.image = NSImage(systemSymbolName: "line.vertical", accessibilityDescription: nil)
-            button.imagePosition = .imageOnly
+            button.title = ""
+            button.image = nil
+
+            button.wantsLayer = true
+            let lineLayer = CALayer()
+            lineLayer.frame = CGRect(x: 10, y: 4, width: 1, height: 14)
+            lineLayer.backgroundColor = NSColor.labelColor.cgColor
+            lineLayer.zPosition = 1
+            button.layer?.addSublayer(lineLayer)
+
             button.action = #selector(toggleCollapse)
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -37,7 +45,8 @@ class MenuBarHider {
     }
 
     var isCollapsed: Bool {
-        separatorItem?.length == collapseLength
+        guard let length = separatorItem?.length else { return false }
+        return length > 100
     }
 
     func hideItems() {

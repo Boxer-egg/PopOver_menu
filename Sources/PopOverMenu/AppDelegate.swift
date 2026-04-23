@@ -5,27 +5,28 @@ import SwiftUI
 class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
+    private var isShowingSetupGuide = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = AccessibilityService.shared.checkPermission(prompt: false)
 
-        // 1. 先创建 📦（位置偏右）
+        // 1. 先创建 separator（位置偏右）
+        MenuBarHider.shared.setup()
+        // 2. 再创建 📦（位置偏左，在 separator 左侧）
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem?.autosaveName = "PopOverMenuMain_v2"
+        statusItem?.autosaveName = "PopOverMenuMain_v3"
         if let button = statusItem?.button {
             button.title = "📦"
             button.action = #selector(togglePopover(_:))
             button.target = self
         }
-        // 2. 再创建 separator（位置偏左，在 📦 左侧）
-        MenuBarHider.shared.setup()
 
         popover.behavior = .transient
 
         // 3. 判断是否需要首次配置
         let hasConfigured = UserDefaults.standard.bool(forKey: "PopOverMenu.hasConfigured")
         if hasConfigured {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
                 MenuBarHider.shared.hideItems()
             }
         } else {
@@ -52,17 +53,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showSetupGuide() {
         guard let button = statusItem?.button else { return }
+        isShowingSetupGuide = true
+        popover.behavior = .applicationDefined
         let guideView = SetupGuideView(
             onComplete: {
+                self.isShowingSetupGuide = false
                 UserDefaults.standard.set(true, forKey: "PopOverMenu.hasConfigured")
                 self.popover.performClose(nil)
+                self.popover.behavior = .transient
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     MenuBarHider.shared.hideItems()
                 }
             },
             onSkip: {
+                self.isShowingSetupGuide = false
                 UserDefaults.standard.set(true, forKey: "PopOverMenu.hasConfigured")
                 self.popover.performClose(nil)
+                self.popover.behavior = .transient
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     MenuBarHider.shared.hideItems()
                 }
@@ -73,6 +80,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func togglePopover(_ sender: Any?) {
+        if isShowingSetupGuide {
+            if !popover.isShown {
+                isShowingSetupGuide = false
+            } else {
+                return
+            }
+        }
         if let button = statusItem?.button {
             if popover.isShown {
                 popover.performClose(sender)

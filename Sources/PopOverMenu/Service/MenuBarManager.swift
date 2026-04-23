@@ -76,7 +76,7 @@ class MenuBarManager {
     }
 
     nonisolated private func scanWindowInfos() -> [WindowScanInfo] {
-        guard let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [CFDictionary] else {
+        guard let windowList = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [CFDictionary] else {
             return []
         }
 
