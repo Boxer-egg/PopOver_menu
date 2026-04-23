@@ -34,7 +34,9 @@ struct IconGridView: View {
                         ForEach(items) { item in
                             Button(action: {
                                 print("UI 点击项: \(item.appName)")
-                                MenuBarManager.shared.performClick(on: item)
+                                Task {
+                                    await MenuBarManager.shared.performClick(on: item)
+                                }
                             }) {
                                 VStack {
                                     ZStack {
