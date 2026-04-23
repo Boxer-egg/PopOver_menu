@@ -114,9 +114,70 @@ class MenuBarManager {
         return infos.sorted { $0.frame.minX < $1.frame.minX }
     }
 
-    func performClick(on item: MenuBarItem) {
-        let center = CGPoint(x: item.frame.midX, y: item.frame.midY)
+    func performClick(on item: MenuBarItem) async {
+        let wasCollapsed = MenuBarHider.shared.isCollapsed
+        if wasCollapsed {
+            MenuBarHider.shared.showItems()
+        }
+
+        let screenWidth = NSScreen.main?.frame.width ?? 1728
+        var targetItem: MenuBarItem?
+
+        // 最多重试 8 次，每次 150ms，绕过 isScanning 直接扫描
+        for _ in 0..<8 {
+            try? await Task.sleep(nanoseconds: 150_000_000)
+
+            let windowInfos = await Task.detached {
+                return self.scanWindowInfos()
+            }.value
+
+            var candidates: [(item: MenuBarItem, score: Int)] = []
+            for info in windowInfos {
+                let app = NSRunningApplication(processIdentifier: info.ownerPID)
+                let rawAppName = app?.localizedName ?? info.ownerName ?? "未知"
+                let appName = (info.title?.isEmpty == false) ? info.title! : rawAppName
+
+                let candidate = MenuBarItem(
+                    id: MenuBarItem.generateID(pid: info.ownerPID, windowID: info.windowID),
+                    appName: appName,
+                    frame: info.frame,
+                    windowID: info.windowID,
+                    axElement: nil,
+                    bundleIdentifier: app?.bundleIdentifier,
+                    icon: app?.icon
+                )
+
+                var score = 0
+                if candidate.id == item.id { score += 100 }
+                if candidate.appName == item.appName { score += 50 }
+                if candidate.bundleIdentifier == item.bundleIdentifier { score += 30 }
+
+                if score > 0 {
+                    candidates.append((candidate, score))
+                }
+            }
+
+            guard let best = candidates.sorted(by: { $0.score > $1.score }).first else { continue }
+
+            // 验证位置是否合理：在菜单栏顶部区域且在屏幕内
+            let inMenuBar = best.item.frame.minY >= -5 && best.item.frame.minY < 40
+            let onScreen = best.item.frame.midX > 10 && best.item.frame.midX < screenWidth - 10
+            if inMenuBar && onScreen {
+                targetItem = best.item
+                break
+            }
+        }
+
+        guard let target = targetItem else { return }
+
+        let center = CGPoint(x: target.frame.midX, y: target.frame.midY)
         simulateMouseClick(at: center)
+
+        if wasCollapsed {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+                MenuBarHider.shared.hideItems()
+            }
+        }
     }
 
     private func simulateMouseClick(at point: CGPoint) {
