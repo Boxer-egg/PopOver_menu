@@ -1,6 +1,9 @@
 /Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/AppDelegate.swift
 /Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Model/MenuBarItem.swift
 /Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/AccessibilityService.swift
+/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarHider.swift
 /Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/MenuBarManager.swift
+/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/Service/PinStore.swift
 /Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/IconGridView.swift
+/Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/UI/SetupGuideView.swift
 /Users/box/new/Mac/PopOver_menu/Sources/PopOverMenu/main.swift
