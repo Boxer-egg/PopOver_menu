@@ -2,10 +2,12 @@ import AppKit
 import SwiftUI
 
 @MainActor
-class AppDelegate: NSObject, NSApplicationDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private var isShowingSetupGuide = false
+    private var iconGridHostingController: NSHostingController<IconGridView>?
+    private var wasMenuBarCollapsedBeforePopover = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = AccessibilityService.shared.checkPermission(prompt: false)
@@ -22,12 +24,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         popover.behavior = .transient
+        popover.delegate = self
 
         // 3. 判断是否需要首次配置
         let hasConfigured = UserDefaults.standard.bool(forKey: "PopOverMenu.hasConfigured")
         if hasConfigured {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                MenuBarHider.shared.hideItems()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                Task {
+                    await MenuBarManager.shared.refreshCache()
+                    MenuBarHider.shared.hideItems()
+                }
             }
         } else {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -62,7 +68,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.popover.performClose(nil)
                 self.popover.behavior = .transient
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    MenuBarHider.shared.hideItems()
+                    Task {
+                        await MenuBarManager.shared.refreshCache()
+                        MenuBarHider.shared.hideItems()
+                    }
                 }
             },
             onSkip: {
@@ -71,7 +80,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.popover.performClose(nil)
                 self.popover.behavior = .transient
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    MenuBarHider.shared.hideItems()
+                    Task {
+                        await MenuBarManager.shared.refreshCache()
+                        MenuBarHider.shared.hideItems()
+                    }
                 }
             }
         )
@@ -81,16 +93,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func togglePopover(_ sender: Any?) {
         if isShowingSetupGuide {
-            if !popover.isShown {
-                isShowingSetupGuide = false
-            } else {
+            if popover.isShown {
                 return
             }
+            isShowingSetupGuide = false
         }
         if let button = statusItem?.button {
             if popover.isShown {
                 popover.performClose(sender)
             } else {
+                wasMenuBarCollapsedBeforePopover = MenuBarHider.shared.isCollapsed
+                if wasMenuBarCollapsedBeforePopover {
+                    MenuBarHider.shared.showItems()
+                }
+
                 let isTrusted = AccessibilityService.shared.checkPermission(prompt: true)
 
                 if !isTrusted {
@@ -123,12 +139,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     }.padding().frame(width: 250, height: 200)
                     popover.contentViewController = NSHostingController(rootView: rootView)
                 } else {
-                    let rootView = IconGridView()
-                    popover.contentViewController = NSHostingController(rootView: rootView)
+                    if iconGridHostingController == nil {
+                        iconGridHostingController = NSHostingController(rootView: IconGridView())
+                    }
+                    popover.contentViewController = iconGridHostingController
                 }
 
                 popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             }
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        MenuBarHider.shared.showItems()
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        if wasMenuBarCollapsedBeforePopover {
+            MenuBarHider.shared.hideItems()
+            wasMenuBarCollapsedBeforePopover = false
         }
     }
 

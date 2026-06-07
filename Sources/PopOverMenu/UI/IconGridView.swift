@@ -5,6 +5,7 @@ struct IconGridView: View {
     @State private var items: [MenuBarItem] = []
     @State private var isLoading = true
     @State private var draggedItem: MenuBarItem?
+    @State private var highlightedItemID: String?
 
     let columns = [
         GridItem(.adaptive(minimum: 60))
@@ -45,6 +46,15 @@ struct IconGridView: View {
                                             .frame(width: 56, height: 56)
 
                                         MenuBarIconView(icon: item.icon)
+
+                                        if MenuBarManager.shared.isPinned(item) {
+                                            Image(systemName: "pin.fill")
+                                                .font(.system(size: 10, weight: .semibold))
+                                                .foregroundColor(.accentColor)
+                                                .padding(4)
+                                                .background(.thinMaterial, in: Circle())
+                                                .offset(x: 18, y: -18)
+                                        }
                                     }
 
                                     Text(item.appName)
@@ -68,18 +78,28 @@ struct IconGridView: View {
                             }
                             .contextMenu {
                                 Button("在菜单栏中临时显示") {
-                                    MenuBarHider.shared.temporarilyShow()
+                                    highlightedItemID = item.id
+                                    MenuBarHider.shared.temporarilyShow(duration: 10.0)
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) {
+                                        highlightedItemID = nil
+                                    }
                                 }
-                                if PinStore.shared.isPinned(item.id) {
+                                if PinStore.shared.isPinned(item) {
                                     Button("取消固定") {
                                         PinStore.shared.unpin(item: item)
+                                        refreshPins()
                                     }
                                 } else {
                                     Button("固定到菜单栏（始终显示）") {
                                         PinStore.shared.pin(item: item)
+                                        refreshPins()
                                     }
                                 }
                             }
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.accentColor, lineWidth: highlightedItemID == item.id ? 2 : 0)
+                            )
                         }
                     }
                     .padding()
@@ -107,7 +127,14 @@ struct IconGridView: View {
                     .frame(height: 20)
 
                 Button(action: {
-                    MenuBarHider.shared.toggle()
+                    if MenuBarHider.shared.isCollapsed {
+                        MenuBarHider.shared.showItems()
+                    } else {
+                        Task {
+                            await MenuBarManager.shared.refreshCache()
+                            MenuBarHider.shared.hideItems()
+                        }
+                    }
                 }) {
                     HStack {
                         Image(systemName: "arrow.left.arrow.right")
@@ -152,12 +179,30 @@ struct IconGridView: View {
             newItems.insert(dragged, at: insertIndex)
             items = newItems
         }
+        saveCustomOrder()
+    }
+
+    private func applyCustomOrder(to items: [MenuBarItem]) -> [MenuBarItem] {
+        let customOrder = UserDefaults.standard.stringArray(forKey: "PopOverMenu.customOrder") ?? []
+        var orderedItems: [MenuBarItem] = []
+        var remaining = items
+        for id in customOrder {
+            if let index = remaining.firstIndex(where: { $0.id == id }) {
+                orderedItems.append(remaining.remove(at: index))
+            }
+        }
+        orderedItems.append(contentsOf: remaining)
+        return orderedItems
+    }
+
+    private func saveCustomOrder() {
+        UserDefaults.standard.set(items.map { $0.id }, forKey: "PopOverMenu.customOrder")
     }
 
     private func startScan() {
         let cache = MenuBarManager.shared.cachedItems
         if !cache.isEmpty {
-            self.items = cache
+            self.items = applyCustomOrder(to: cache)
             self.isLoading = false
         } else {
             isLoading = true
@@ -167,8 +212,19 @@ struct IconGridView: View {
             await MenuBarManager.shared.refreshCache()
 
             await MainActor.run {
-                self.items = MenuBarManager.shared.cachedItems
+                self.items = applyCustomOrder(to: MenuBarManager.shared.cachedItems)
                 self.isLoading = false
+            }
+        }
+    }
+
+    private func refreshPins() {
+        Task {
+            await MenuBarManager.shared.refreshCache()
+
+            await MainActor.run {
+                self.items = applyCustomOrder(to: MenuBarManager.shared.cachedItems)
+                MenuBarHider.shared.hideItems()
             }
         }
     }
