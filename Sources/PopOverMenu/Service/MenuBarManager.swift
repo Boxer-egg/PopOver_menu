@@ -17,28 +17,42 @@ class MenuBarManager {
     private var isScanning = false
 
     private init() {
-        Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { _ in
+        Timer.scheduledTimer(withTimeInterval: 30.0, repeats: true) { _ in
             Task {
                 await self.refreshCache()
             }
         }
     }
 
+    var rightmostPinnedItem: MenuBarItem? {
+        cachedItems
+            .filter { PinStore.shared.isPinned($0) }
+            .max { $0.frame.maxX < $1.frame.maxX }
+    }
+
+    func isPinned(_ item: MenuBarItem) -> Bool {
+        PinStore.shared.isPinned(item)
+    }
+
     func refreshCache() async {
         if isScanning { return }
         isScanning = true
+        defer { isScanning = false }
 
         let windowInfos = await Task.detached {
             return self.scanWindowInfos()
         }.value
 
         var items: [MenuBarItem] = []
+        let screenHeight = NSScreen.main?.frame.height ?? 900
         for info in windowInfos {
             let app = NSRunningApplication(processIdentifier: info.ownerPID)
             let rawAppName = app?.localizedName ?? info.ownerName ?? "未知"
 
             let appName: String
-            if let t = info.title, !t.isEmpty {
+            if let bundleName = app?.localizedName, !bundleName.isEmpty {
+                appName = bundleName
+            } else if let t = info.title, !t.isEmpty {
                 appName = t
             } else {
                 appName = rawAppName
@@ -47,32 +61,36 @@ class MenuBarManager {
             let icon = app?.icon
             let id = MenuBarItem.generateID(pid: info.ownerPID, windowID: info.windowID)
 
+            let systemWide = AXUIElementCreateSystemWide()
+            var axElement: AXUIElement?
+            let axResult = AXUIElementCopyElementAtPosition(systemWide, Float(info.frame.midX), Float(info.frame.midY), &axElement)
+            if axResult != .success {
+                AXUIElementCopyElementAtPosition(systemWide, Float(info.frame.midX), Float(screenHeight - info.frame.midY), &axElement)
+            }
+
             let item = MenuBarItem(
                 id: id,
                 appName: appName,
                 frame: info.frame,
                 windowID: info.windowID,
-                axElement: nil,
+                axElement: axElement,
                 bundleIdentifier: app?.bundleIdentifier,
                 icon: icon
             )
             items.append(item)
         }
 
-        var seenKeys = Set<String>()
+        var seenIDs = Set<String>()
         var uniqueItems: [MenuBarItem] = []
         for item in items {
-            let key = "\(item.appName)_\(item.bundleIdentifier ?? "")"
-            if !seenKeys.contains(key) {
-                seenKeys.insert(key)
+            if !seenIDs.contains(item.id) {
+                seenIDs.insert(item.id)
                 uniqueItems.append(item)
             }
         }
 
         let sortedItems = uniqueItems.sorted { $0.frame.minX < $1.frame.minX }
         self.cachedItems = sortedItems
-
-        isScanning = false
     }
 
     nonisolated private func scanWindowInfos() -> [WindowScanInfo] {
@@ -96,8 +114,8 @@ class MenuBarManager {
 
             guard layer == kCGStatusWindowLevel else { continue }
             if ownerPID == currentPID { continue }
-            guard frame.width > 1 && frame.width < 200,
-                  frame.height > 1 && frame.height < 100 else { continue }
+            guard frame.width > 1 && frame.width < 600,
+                  frame.height > 1 && frame.height < 200 else { continue }
 
             let title = info[kCGWindowName] as? String
             let ownerName = info[kCGWindowOwnerName] as? String
@@ -134,6 +152,13 @@ class MenuBarManager {
             if appName == item.appName { score += 50 }
             if app?.bundleIdentifier == item.bundleIdentifier { score += 30 }
 
+            let dx = info.frame.midX - item.frame.midX
+            let dy = info.frame.midY - item.frame.midY
+            let distance = (dx * dx + dy * dy).squareRoot()
+            if distance < 5 { score += 40 }
+            else if distance < 30 { score += 25 }
+            else if distance < 100 { score += 10 }
+
             if score > bestScore {
                 bestScore = score
                 bestMatch = info
@@ -143,28 +168,28 @@ class MenuBarManager {
         guard let match = bestMatch else { return }
 
         // 3. 先尝试 Accessibility API 直接触发（不展开菜单栏）
+        let screenHeight = NSScreen.main?.frame.height ?? 900
+        let cocoaCenter = CGPoint(x: match.frame.midX, y: screenHeight - match.frame.midY)
+
         if tryAXPressAt(x: match.frame.midX, y: match.frame.midY) {
             return
         }
-
-        let screenHeight = NSScreen.main?.frame.height ?? 900
-        if tryAXPressAt(x: match.frame.midX, y: screenHeight - match.frame.midY) {
+        if tryAXPressAt(x: cocoaCenter.x, y: cocoaCenter.y) {
             return
         }
 
-        // 4. Fallback: 展开 + 鼠标模拟点击
+        // 4. Fallback: 展开 + 鼠标模拟点击（同样需要辅助功能权限，无权限则跳过）
+        guard AccessibilityService.shared.checkPermission(prompt: false) else { return }
         let wasCollapsed = MenuBarHider.shared.isCollapsed
         if wasCollapsed {
             MenuBarHider.shared.showItems()
         }
 
-        let center = CGPoint(x: match.frame.midX, y: match.frame.midY)
-        simulateMouseClick(at: center)
+        // CGWindow 返回 Quartz 坐标（左下角原点）的概率更高，fallback 优先使用转换后的 Cocoa 坐标
+        simulateMouseClick(at: cocoaCenter)
 
         if wasCollapsed {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                MenuBarHider.shared.hideItems()
-            }
+            MenuBarHider.shared.temporarilyShow(duration: 15.0)
         }
     }
 

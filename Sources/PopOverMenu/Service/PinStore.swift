@@ -3,23 +3,40 @@ import Foundation
 @MainActor
 class PinStore {
     static let shared = PinStore()
-    private let key = "PopOverMenu.pinnedIDs"
-    private var pinnedIDs: Set<String> {
+    private let key = "PopOverMenu.pinnedKeys"
+    private let legacyKey = "PopOverMenu.pinnedIDs"
+
+    private var pinnedKeys: Set<String> {
         get { Set(UserDefaults.standard.stringArray(forKey: key) ?? []) }
         set { UserDefaults.standard.set(Array(newValue), forKey: key) }
     }
 
-    private init() {}
+    private init() {
+        migrateLegacyPinsIfNeeded()
+    }
 
-    func isPinned(_ id: String) -> Bool {
-        pinnedIDs.contains(id)
+    func isPinned(_ item: MenuBarItem) -> Bool {
+        pinnedKeys.contains(item.pinKey) || pinnedKeys.contains(item.id)
     }
 
     func pin(item: MenuBarItem) {
-        pinnedIDs.insert(item.id)
+        pinnedKeys.insert(item.pinKey)
     }
 
     func unpin(item: MenuBarItem) {
-        pinnedIDs.remove(item.id)
+        pinnedKeys.remove(item.pinKey)
+        pinnedKeys.remove(item.id)
+    }
+
+    private func migrateLegacyPinsIfNeeded() {
+        guard UserDefaults.standard.object(forKey: legacyKey) != nil else { return }
+        let legacyIDs = Set(UserDefaults.standard.stringArray(forKey: legacyKey) ?? [])
+        guard !legacyIDs.isEmpty else {
+            UserDefaults.standard.removeObject(forKey: legacyKey)
+            return
+        }
+
+        pinnedKeys.formUnion(legacyIDs)
+        UserDefaults.standard.removeObject(forKey: legacyKey)
     }
 }

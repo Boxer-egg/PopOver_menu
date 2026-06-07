@@ -12,6 +12,13 @@ struct MenuBarItem: Identifiable, @unchecked Sendable, Equatable {
     static func == (lhs: MenuBarItem, rhs: MenuBarItem) -> Bool {
         lhs.id == rhs.id
     }
+
+    var pinKey: String {
+        if let bundleIdentifier, !bundleIdentifier.isEmpty {
+            return "bundle:\(bundleIdentifier)"
+        }
+        return "name:\(appName)"
+    }
 }
 
 extension MenuBarItem {
