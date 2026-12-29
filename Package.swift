@@ -16,10 +16,13 @@ let package = Package(
             path: "Sources/PopOverMenu",
             exclude: ["Resources"],
             swiftSettings: [
-                .enableUpcomingFeature("BareSlashRegexLiterals"),
                 .enableUpcomingFeature("ExistentialAny"),
             ]
+        ),
+        .testTarget(
+            name: "PopOverMenuTests",
+            dependencies: ["PopOverMenu"],
+            path: "Tests/PopOverMenuTests"
         )
-
     ]
 )

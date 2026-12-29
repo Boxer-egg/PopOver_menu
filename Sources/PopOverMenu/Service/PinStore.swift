@@ -1,42 +1,80 @@
 import Foundation
 
-@MainActor
-class PinStore {
-    static let shared = PinStore()
-    private let key = "PopOverMenu.pinnedKeys"
-    private let legacyKey = "PopOverMenu.pinnedIDs"
-
-    private var pinnedKeys: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: key) ?? []) }
-        set { UserDefaults.standard.set(Array(newValue), forKey: key) }
+/// 纯函数：把旧版 `pinnedKeys`（形如 `bundle:com.xxx` 或 `name:...`）迁移为 bundleID 集合。
+func migratedBundleIDs(existing: [String], legacyPinnedKeys: [String]) -> Set<String> {
+    var result = Set(existing)
+    for key in legacyPinnedKeys {
+        if key.hasPrefix("bundle:") {
+            result.insert(String(key.dropFirst("bundle:".count)))
+        }
     }
+    return result
+}
+
+/// 偏好与布局持久化存储（UserDefaults）。
+@MainActor
+final class PinStore {
+    static let shared = PinStore()
+
+    private let defaults = UserDefaults.standard
+    private let pinnedKey = "PopOverMenu.pinnedBundleIDs"
+    private let legacyPinnedKey = "PopOverMenu.pinnedKeys"
+    private let orderKey = "PopOverMenu.customOrderV2"
+    private let knownKey = "PopOverMenu.knownBundles"
+    private let collapsedKey = "PopOverMenu.isCollapsed"
+    private let onboardedKey = "PopOverMenu.hasOnboardedV2"
+    private let hotkeyKey = "PopOverMenu.hotkeyEnabled"
 
     private init() {
-        migrateLegacyPinsIfNeeded()
+        migrateIfNeeded()
     }
 
-    func isPinned(_ item: MenuBarItem) -> Bool {
-        pinnedKeys.contains(item.pinKey) || pinnedKeys.contains(item.id)
+    private func migrateIfNeeded() {
+        let legacy = defaults.stringArray(forKey: legacyPinnedKey) ?? []
+        guard !legacy.isEmpty else { return }
+        let merged = migratedBundleIDs(existing: defaults.stringArray(forKey: pinnedKey) ?? [], legacyPinnedKeys: legacy)
+        defaults.set(merged.sorted(), forKey: pinnedKey)
+        defaults.removeObject(forKey: legacyPinnedKey)
     }
 
-    func pin(item: MenuBarItem) {
-        pinnedKeys.insert(item.pinKey)
+    var pinnedBundleIDs: Set<String> {
+        get { Set(defaults.stringArray(forKey: pinnedKey) ?? []) }
+        set { defaults.set(Array(newValue).sorted(), forKey: pinnedKey) }
     }
 
-    func unpin(item: MenuBarItem) {
-        pinnedKeys.remove(item.pinKey)
-        pinnedKeys.remove(item.id)
+    var customOrder: [String] {
+        get { defaults.stringArray(forKey: orderKey) ?? [] }
+        set { defaults.set(newValue, forKey: orderKey) }
     }
 
-    private func migrateLegacyPinsIfNeeded() {
-        guard UserDefaults.standard.object(forKey: legacyKey) != nil else { return }
-        let legacyIDs = Set(UserDefaults.standard.stringArray(forKey: legacyKey) ?? [])
-        guard !legacyIDs.isEmpty else {
-            UserDefaults.standard.removeObject(forKey: legacyKey)
-            return
-        }
+    var knownBundleIDs: Set<String> {
+        get { Set(defaults.stringArray(forKey: knownKey) ?? []) }
+        set { defaults.set(Array(newValue).sorted(), forKey: knownKey) }
+    }
 
-        pinnedKeys.formUnion(legacyIDs)
-        UserDefaults.standard.removeObject(forKey: legacyKey)
+    var isCollapsed: Bool {
+        get { defaults.bool(forKey: collapsedKey) }
+        set { defaults.set(newValue, forKey: collapsedKey) }
+    }
+
+    var hasCompletedOnboarding: Bool {
+        get { defaults.bool(forKey: onboardedKey) }
+        set { defaults.set(newValue, forKey: onboardedKey) }
+    }
+
+    var hotkeyEnabled: Bool {
+        get { defaults.object(forKey: hotkeyKey) == nil ? true : defaults.bool(forKey: hotkeyKey) }
+        set { defaults.set(newValue, forKey: hotkeyKey) }
+    }
+
+    func isPinned(bundleID: String?) -> Bool {
+        guard let bundleID else { return false }
+        return pinnedBundleIDs.contains(bundleID)
+    }
+
+    func setPinned(_ pinned: Bool, bundleID: String) {
+        var current = pinnedBundleIDs
+        if pinned { current.insert(bundleID) } else { current.remove(bundleID) }
+        pinnedBundleIDs = current
     }
 }
